@@ -1,0 +1,43 @@
+
+name: Build Sony Camera APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Install example dependencies
+        run: npm ci
+        working-directory: example
+
+      - name: Build APK
+        run: ./gradlew --no-daemon assembleDebug
+        working-directory: example/android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sony-Camera-APK
+          path: example/android/app/build/outputs/apk/debug/*.apk
